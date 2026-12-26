@@ -880,9 +880,24 @@
           ${u.banned
             ? `<button type="button" class="btn-primary btn-sm" id="btnToggleUserBan">Unban করুন</button>`
             : `<button type="button" class="btn-danger btn-sm" id="btnToggleUserBan">Ban করুন</button>`}
+          <button type="button" class="btn-gold btn-sm" id="btnResetUserPass">পাসওয়ার্ড রিসেট</button>
           <button type="button" class="btn-light btn-sm" onclick="document.getElementById('userDetailBox').classList.add('hidden')">বন্ধ করুন</button>
         </div>
       `;
+      $('btnResetUserPass').onclick = safeAction(async () => {
+        const newPass = prompt(`${u.name} (${u.phone})-এর জন্য নতুন পাসওয়ার্ড দিন (কমপক্ষে ৪ অক্ষর/সংখ্যা):`, '');
+        if (!newPass || newPass.length < 4) return toast('পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।', 'error');
+        const url = $('uApiUrl').value.trim();
+        const secret = $('uAdminSecret').value.trim();
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'admin_reset_password', adminSecret: secret, phone: u.phone, newPassword: newPass })
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'পাসওয়ার্ড রিসেট হয়নি।');
+        toast(`${u.name}-এর পাসওয়ার্ড রিসেট সফল হয়েছে!`, 'success');
+      });
       $('btnToggleUserBan').onclick = safeAction(async () => {
         const nextBan = !u.banned;
         const reason = nextBan ? (prompt('Ban-এর কারণ লিখুন:', 'নিয়ম ভঙ্গের কারণে সাময়িক নিষেধাজ্ঞা') || '') : '';
