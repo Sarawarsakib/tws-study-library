@@ -64,12 +64,21 @@ function jsonOut(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+function normalizePhoneKey(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 10 && d.charAt(0) === '1') {
+    d = '0' + d;
+  }
+  return d;
+}
+
 function findRowByPhone(sh, phone) {
+  const target = normalizePhoneKey(phone);
   const last = sh.getLastRow();
   if (last < 2) return -1;
   const phones = sh.getRange(2, 1, last - 1, 1).getValues();
   for (let i = 0; i < phones.length; i++) {
-    if (String(phones[i][0]).replace(/\D/g, '') === phone) {
+    if (normalizePhoneKey(phones[i][0]) === target) {
       return i + 2;
     }
   }
@@ -86,7 +95,7 @@ function rowToUserObject(row, includeSecrets) {
     }
   };
   const obj = {
-    phone: String(row[0] || ''),
+    phone: normalizePhoneKey(row[0]),
     name: String(row[1] || ''),
     studentClass: String(row[3] || 'SSC'),
     deviceId: String(row[4] || ''),
@@ -136,7 +145,7 @@ function doPost(e) {
 
     // --- 1. Student Register / Login (restores history if phone matches) ---
     if (action === 'auth') {
-      const phone = String(body.phone || '').replace(/\D/g, '');
+      const phone = normalizePhoneKey(body.phone);
       const name = String(body.name || '').trim();
       const password = String(body.password || '');
       const studentClass = String(body.studentClass || 'SSC').trim() || 'SSC';
@@ -159,9 +168,10 @@ function doPost(e) {
         if (existingHash && existingHash !== passHash) {
           return jsonOut({
             ok: false,
-            error: 'এই নম্বরটি আগে নিবন্ধিত আছে, কিন্তু পাসওয়ার্ড মেলেনি।',
+            error: 'এই নম্বরটি আগে নিবন্ধিত আছে, কিন্তু পাসওয়ার্ড মেলেনি। পাসওয়ার্ড ভুলে গেলে "পাসওয়ার্ড ভুলে গেছেন?" বাটনে চাপুন।',
           });
         }
+        row[0] = "'" + phone;
         if (name) row[1] = name;
         if (studentClass) row[3] = studentClass;
         if (deviceId) row[4] = deviceId;
@@ -179,7 +189,7 @@ function doPost(e) {
       }
 
       const newRow = [
-        phone, name, passHash, studentClass, deviceId,
+        "'" + phone, name, passHash, studentClass, deviceId,
         0, 0, 0, '[]', '[]', 0, false, '', ts, ts,
       ];
       sh.appendRow(newRow);
@@ -190,9 +200,9 @@ function doPost(e) {
       });
     }
 
-    // --- 2. Sync Student Activity ---
+    // --- 2. Sync Student Activity & Auto-Ban ---
     if (action === 'sync') {
-      const phone = String(body.phone || '').replace(/\D/g, '');
+      const phone = normalizePhoneKey(body.phone);
       if (!/^\d{11}$/.test(phone)) {
         return jsonOut({ ok: false, error: 'Invalid phone' });
       }
@@ -201,6 +211,7 @@ function doPost(e) {
         return jsonOut({ ok: false, error: 'User not found' });
       }
       const row = sh.getRange(rowIdx, 1, 1, HEADERS.length).getValues()[0];
+      row[0] = "'" + phone;
       if (body.name) row[1] = String(body.name).trim();
       if (body.studentClass) row[3] = String(body.studentClass).trim();
       if (body.deviceId) row[4] = String(body.deviceId).trim();
@@ -213,7 +224,16 @@ function doPost(e) {
       const curDl = JSON.parse(String(row[9] || '[]') || '[]');
       row[8] = JSON.stringify(mergeUnique(curViewed, body.viewedPdfs || []));
       row[9] = JSON.stringify(mergeUnique(curDl, body.downloadedPdfs || []));
-      row[10] = Math.max(Number(row[10] || 0), Number(body.warnings || 0));
+
+      const clientWarnings = Number(body.warnings || 0);
+      const serverWarnings = Number(row[10] || 0);
+      // If the app reports a new violation ban (and client warnings exceed server warnings),
+      // mark the user banned in Google Sheets so Admin immediately sees it!
+      if (body.autoBanned === true && clientWarnings > serverWarnings) {
+        row[11] = true;
+        row[12] = String(body.banReason || 'বারবার স্ক্রিনশট/নিয়ম ভঙ্গের কারণে অটো-ব্যান');
+      }
+      row[10] = Math.max(serverWarnings, clientWarnings);
       row[14] = nowIso();
 
       sh.getRange(rowIdx, 1, 1, HEADERS.length).setValues([row]);
@@ -245,13 +265,35 @@ function doPost(e) {
       if (String(body.adminSecret || '') !== ADMIN_SECRET) {
         return jsonOut({ ok: false, error: 'ভুল Admin Secret Key।' });
       }
-      const phone = String(body.phone || '').replace(/\D/g, '');
+      const phone = normalizePhoneKey(body.phone);
       const rowIdx = findRowByPhone(sh, phone);
       if (rowIdx < 0) return jsonOut({ ok: false, error: 'User পাওয়া যায়নি।' });
       const banned = body.banned === true;
       const reason = String(body.banReason || '').trim();
       sh.getRange(rowIdx, 12).setValue(banned);
       sh.getRange(rowIdx, 13).setValue(banned ? (reason || 'নিয়ম ভঙ্গের কারণে Ban') : '');
+      if (!banned) {
+        // Reset warning count when Admin explicitly unbans so the app lifts the local ban cleanly.
+        sh.getRange(rowIdx, 11).setValue(0);
+      }
+      const row = sh.getRange(rowIdx, 1, 1, HEADERS.length).getValues()[0];
+      return jsonOut({ ok: true, user: rowToUserObject(row, false) });
+    }
+
+    // --- 5. Admin: Reset Forgotten Password ---
+    if (action === 'admin_reset_password') {
+      if (String(body.adminSecret || '') !== ADMIN_SECRET) {
+        return jsonOut({ ok: false, error: 'ভুল Admin Secret Key।' });
+      }
+      const phone = normalizePhoneKey(body.phone);
+      const newPassword = String(body.newPassword || '');
+      if (newPassword.length < 4) {
+        return jsonOut({ ok: false, error: 'নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষর বা সংখ্যার হতে হবে।' });
+      }
+      const rowIdx = findRowByPhone(sh, phone);
+      if (rowIdx < 0) return jsonOut({ ok: false, error: 'User পাওয়া যায়নি।' });
+      const newHash = hashPassword(phone, newPassword);
+      sh.getRange(rowIdx, 3).setValue(newHash);
       const row = sh.getRange(rowIdx, 1, 1, HEADERS.length).getValues()[0];
       return jsonOut({ ok: true, user: rowToUserObject(row, false) });
     }
