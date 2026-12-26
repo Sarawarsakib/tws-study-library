@@ -14,8 +14,8 @@
     "websiteUrl": "https://technologia-with-sakib.blogspot.com/"
   },
   "ads": {
-    "enabled": false,
-    "adsterraUrl": "",
+    "enabled": true,
+    "adsterraUrl": "https://asiafilm.org/4/58b58e0b424fbe5828bfd69c90fef99a",
     "viewWaitSeconds": 5,
     "downloadWaitSeconds": 3,
     "adBlockWarningTitle": "Ad Blocker চালু রয়েছে",
