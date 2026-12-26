@@ -1,27 +1,53 @@
 {
-  "schemaVersion": 1,
-  "updatedAt": "2026-12-24",
-  "categories": [
-    "Class 1–10",
-    "SSC",
-    "HSC",
-    "Admission",
-    "Question Bank",
-    "Job Preparation",
-    "Scholarship",
-    "Others"
+  "schemaVersion": 2,
+  "updatedAt": "2026-12-26",
+  "branding": {
+    "appName": "TWS Study",
+    "brandName": "Technologia With Sakib",
+    "heroBadge": "LEARN • SAVE • GROW",
+    "heroTitle": "সব PDF বই, নোট ও গাইড\nএখন এক জায়গায়।",
+    "heroSubtitle": "আগে ইন-অ্যাপে দেখুন, পছন্দ হলে অফলাইনে সেভ করুন।",
+    "heroButtonText": "টেলিগ্রাম চ্যানেলে যুক্ত হন",
+    "announcement": "",
+    "telegramUrl": "https://t.me/TechnologiaWithSakib",
+    "youtubeUrl": "https://www.youtube.com/@TechnologiaWithSakib",
+    "websiteUrl": "https://technologia-with-sakib.blogspot.com/"
+  },
+  "ads": {
+    "enabled": false,
+    "adsterraUrl": "",
+    "viewWaitSeconds": 5,
+    "downloadWaitSeconds": 3,
+    "adBlockWarningTitle": "Ad Blocker চালু রয়েছে",
+    "adBlockWarningBody": "আমরা সব শিক্ষামূলক PDF সম্পূর্ণ ফ্রিতে দিচ্ছি। আমাদের সামান্য সহায়তা করতে অনুগ্রহ করে কিছুক্ষণের জন্য Ad Blocker বন্ধ করুন—পড়া শেষ হলে আবার চালু করে নিতে পারেন।"
+  },
+  "security": {
+    "maxWarnings": 4,
+    "appealTelegramUrl": "https://t.me/TechnologiaWithSakib",
+    "appealFormUrl": "",
+    "bannedUsers": []
+  },
+  "islamicQuotes": [
+    "\"রাব্বি যিদনি ইলমা\" — হে আমার রব! আমার জ্ঞান বৃদ্ধি করে দিন। (সূরা ত্বাহা: ১১৪)",
+    "\"যে ব্যক্তি জ্ঞান অন্বেষণের পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।\" (সহীহ মুসলিম)",
+    "ধৈর্য ও নিয়মিত পরিশ্রমই সফলতার চাবিকাঠি। প্রতিদিন অল্প অল্প করে পড়ো।",
+    "নিয়ত বিশুদ্ধ রেখে পড়াশোনা শুরু করো—ইনশাআল্লাহ বরকত ও সাফল্য আসবেই।"
   ],
-  "pdfs": [
+  "categories": [
     {
-      "id": "tws_1798104714762",
-      "title": "SSC TEST NOTE",
-      "description": "",
-      "url": "https://raw.githubusercontent.com/Sarawarsakib/tws-study-library/main/pdfs/1798105045074_1.1._.pdf",
-      "category": "SSC",
-      "subject": "Physics",
-      "sizeBytes": 86129,
-      "pages": 0,
-      "updatedAt": "2026-12-24"
+      "id": "ssc",
+      "title": "SSC",
+      "subtitle": "নোট, সাজেশন ও টেস্ট পেপার",
+      "icon": "description",
+      "color": "#0E9F84"
+    },
+    {
+      "id": "hsc",
+      "title": "HSC",
+      "subtitle": "বিজ্ঞান, মানবিক ও ব্যবসায়",
+      "icon": "library_books",
+      "color": "#5B4BDB"
     }
-  ]
+  ],
+  "pdfs": []
 }
