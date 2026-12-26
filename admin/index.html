@@ -353,6 +353,8 @@
   <script>
     const STORAGE_KEY = 'tws_admin_gh_cfg_v2';
     const USER_API_SECRET_KEY = 'tws_admin_user_secret_v1';
+    const USER_API_URL_KEY = 'tws_admin_user_api_url_v1';
+    const DEFAULT_USERS_API_URL = 'https://script.google.com/macros/s/AKfycbzSZXBWp_G1eTqmEjTfQ8IjhjQH9rLI_7CCIGRdZQ_BbdeuIKhOAu2uPRCpgAsqqw7c/exec';
     const DEFAULT_CATS = [
       { id: 'ssc', title: 'SSC', subtitle: 'নোট, সাজেশন ও টেস্ট পেপার', icon: 'description', color: '#0E9F84' },
       { id: 'hsc', title: 'HSC', subtitle: 'বিজ্ঞান, মানবিক ও ব্যবসায়', icon: 'library_books', color: '#5B4BDB' }
@@ -458,26 +460,33 @@
     }
 
     async function loadCatalog() {
-      const data = await gh(`${api('catalog.json')}?ref=${encodeURIComponent(state.branch)}`);
+      const data = await gh(`${api('catalog.json')}?ref=${encodeURIComponent(state.branch)}&t=${Date.now()}`, { cache: 'no-store' });
       state.sha = data.sha;
       state.catalog = normalizeCatalog(JSON.parse(b64ToUtf8(data.content)));
       renderAll();
     }
 
-    async function saveCatalog(msg) {
-      const latest = await gh(`${api('catalog.json')}?ref=${encodeURIComponent(state.branch)}`);
+    async function saveCatalog(msg, retried = false) {
+      const latest = await gh(`${api('catalog.json')}?ref=${encodeURIComponent(state.branch)}&t=${Date.now()}`, { cache: 'no-store' });
       state.sha = latest.sha;
       state.catalog.schemaVersion = 2;
       state.catalog.updatedAt = today();
-      const res = await gh(api('catalog.json'), {
-        method: 'PUT',
-        body: JSON.stringify({
-          message: msg,
-          content: utf8ToB64(JSON.stringify(state.catalog, null, 2) + '\n'),
-          sha: state.sha, branch: state.branch
-        })
-      });
-      state.sha = res.content.sha;
+      try {
+        const res = await gh(api('catalog.json'), {
+          method: 'PUT',
+          body: JSON.stringify({
+            message: msg,
+            content: utf8ToB64(JSON.stringify(state.catalog, null, 2) + '\n'),
+            sha: state.sha, branch: state.branch
+          })
+        });
+        state.sha = res.content.sha;
+      } catch (err) {
+        if (!retried && String(err && err.message).includes('does not match')) {
+          return saveCatalog(msg, true);
+        }
+        throw err;
+      }
     }
 
     function renderAll() {
@@ -549,8 +558,9 @@
         </div>`).join('') : '<p class="hint">বর্তমানে কোনো ব্যবহারকারী Ban তালিকাভুক্ত নেই।</p>';
       $('banList').querySelectorAll('[data-unban]').forEach(b => b.onclick = () => safeAction(unban)(+b.dataset.unban));
 
-      // Users API URL
-      $('uApiUrl').value = c.usersApiUrl || '';
+      // Users API URL (prefers saved localStorage or catalog URL or default)
+      const savedUrl = localStorage.getItem(USER_API_URL_KEY) || '';
+      $('uApiUrl').value = c.usersApiUrl || savedUrl || DEFAULT_USERS_API_URL;
 
       // Quotes
       $('quoteList').innerHTML = c.islamicQuotes.map((qt, i) => `
@@ -748,11 +758,17 @@
       toast('Token মুছে ফেলা হয়েছে।', 'info');
     }
 
+    let usersAutoTimer = null;
     document.querySelectorAll('.nav-tab').forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
         document.querySelectorAll('.pane').forEach(p => p.classList.add('hidden'));
         tab.classList.add('active'); $(tab.dataset.pane).classList.remove('hidden');
+        if (usersAutoTimer) { clearInterval(usersAutoTimer); usersAutoTimer = null; }
+        if (tab.dataset.pane === 'paneUsers') {
+          loadUsers(true);
+          usersAutoTimer = setInterval(() => loadUsers(true), 15000);
+        }
       };
     });
 
@@ -786,28 +802,41 @@
     async function saveUsersUrlToCatalog() {
       const url = $('uApiUrl').value.trim();
       if (url && !url.startsWith('https://')) throw new Error('সঠিক https:// Apps Script URL দিন।');
+      localStorage.setItem(USER_API_URL_KEY, url);
       state.catalog.usersApiUrl = url;
       await saveCatalog('Update usersApiUrl');
       toast('Users API URL সফলভাবে অ্যাপে Publish হয়েছে!', 'success');
     }
 
-    async function loadUsers() {
-      const url = $('uApiUrl').value.trim();
-      const secret = $('uAdminSecret').value.trim();
-      if (!url.startsWith('https://')) throw new Error('আগে Apps Script Web App URL দিন।');
-      if (!secret) throw new Error('Admin Secret Key দিন।');
+    async function loadUsers(silent = false) {
+      const url = $('uApiUrl').value.trim() || localStorage.getItem(USER_API_URL_KEY) || DEFAULT_USERS_API_URL;
+      const secret = $('uAdminSecret').value.trim() || localStorage.getItem(USER_API_SECRET_KEY) || '';
+      if (!url.startsWith('https://')) {
+        if (!silent) throw new Error('আগে Apps Script Web App URL দিন।');
+        return;
+      }
+      if (!secret) {
+        if (!silent) throw new Error('Admin Secret Key দিন।');
+        return;
+      }
+      $('uApiUrl').value = url;
+      $('uAdminSecret').value = secret;
+      localStorage.setItem(USER_API_URL_KEY, url);
       localStorage.setItem(USER_API_SECRET_KEY, secret);
-      toast('ইউজারের তালিকা লোড হচ্ছে...', 'info');
+      if (!silent) toast('ইউজারের তালিকা লোড হচ্ছে...', 'info');
       const r = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'admin_list', adminSecret: secret })
       });
       const j = await r.json();
-      if (!j.ok) throw new Error(j.error || 'তালিকা লোড করা যায়নি।');
+      if (!j.ok) {
+        if (!silent) throw new Error(j.error || 'তালিকা লোড করা যায়নি।');
+        return;
+      }
       loadedUsers = Array.isArray(j.users) ? j.users : [];
       renderUsers();
-      toast(`মোট ${loadedUsers.length} জন শিক্ষার্থী পাওয়া গেছে!`, 'success');
+      if (!silent) toast(`মোট ${loadedUsers.length} জন শিক্ষার্থী পাওয়া গেছে!`, 'success');
     }
 
     function renderUsers() {
@@ -876,10 +905,14 @@
     }
 
     $('btnSaveSecCfg').onclick = safeAction(saveSecCfg); $('btnAddBan').onclick = safeAction(addBan); $('btnAddQuote').onclick = safeAction(addQuote);
-    $('btnLoadUsers').onclick = safeAction(loadUsers);
+    $('btnLoadUsers').onclick = safeAction(() => loadUsers(false));
     $('btnSaveUsersUrl').onclick = safeAction(saveUsersUrlToCatalog);
     $('searchUser').oninput = renderUsers;
-    try { $('uAdminSecret').value = localStorage.getItem(USER_API_SECRET_KEY) || ''; } catch (_) {}
+    try {
+      $('uAdminSecret').value = localStorage.getItem(USER_API_SECRET_KEY) || '';
+      $('uApiUrl').value = localStorage.getItem(USER_API_URL_KEY) || DEFAULT_USERS_API_URL;
+      if ($('uAdminSecret').value) loadUsers(true);
+    } catch (_) {}
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tws_admin_gh_cfg_v1') || 'null');
