@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TWS Study — Admin Panel</title>
+  <title>TWS Study — Admin Panel v2</title>
   <style>
     :root {
       --navy: #051235;
       --blue: #0B45C4;
-      --blue-light: #1D6FE2;
       --gold: #FFD400;
       --bg: #F3F6FC;
       --card: #FFFFFF;
@@ -23,16 +22,16 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--navy);
-      padding-bottom: 48px;
+      padding-bottom: 60px;
     }
     header {
       background: linear-gradient(120deg, var(--navy), var(--blue));
       color: #fff;
-      padding: 20px 18px;
+      padding: 18px 16px;
       box-shadow: 0 6px 20px rgba(5, 18, 53, 0.16);
     }
     .header-inner {
-      max-width: 960px;
+      max-width: 1020px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -42,197 +41,90 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .badge-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 12px;
       background: rgba(255,255,255,0.14);
       border: 1px solid rgba(255,212,0,0.5);
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 14px;
-      letter-spacing: -0.5px;
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 14px;
     }
     .badge-logo span { color: var(--gold); }
-    .brand h1 { margin: 0; font-size: 19px; font-weight: 900; }
-    .brand p { margin: 2px 0 0; font-size: 11.5px; color: rgba(255,255,255,0.78); }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 900; }
+    .brand p { margin: 2px 0 0; font-size: 11px; color: rgba(255,255,255,0.78); }
     .status-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(255,255,255,0.15);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: rgba(255,255,255,0.16);
     }
-    .status-pill.ok { background: #0E8A5E; }
-    main {
-      max-width: 960px;
-      margin: 20px auto 0;
-      padding: 0 16px;
-      display: grid;
-      gap: 18px;
-    }
+    .status-pill.ok { background: var(--success); }
+    main { max-width: 1020px; margin: 18px auto 0; padding: 0 14px; display: grid; gap: 16px; }
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 20px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px;
       box-shadow: 0 2px 8px rgba(5, 18, 53, 0.04);
     }
-    .card h2 {
-      margin: 0 0 6px;
-      font-size: 17px;
-      font-weight: 900;
-    }
-    .sub {
-      margin: 0 0 16px;
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 640px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: var(--navy);
-    }
+    .card h2 { margin: 0 0 4px; font-size: 16.5px; font-weight: 900; }
+    .sub { margin: 0 0 14px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 680px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #CBD5E1;
-      border-radius: 11px;
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--navy);
+      width: 100%; padding: 9px 11px; border: 1px solid #CBD5E1; border-radius: 10px;
+      font-size: 13.5px; font-family: inherit; background: #fff; color: var(--navy);
     }
+    textarea { min-height: 68px; resize: vertical; }
     input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--blue);
+      outline: none; border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(11, 69, 196, 0.14);
     }
-    textarea { min-height: 70px; resize: vertical; }
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-    }
     button {
-      border: none;
-      border-radius: 11px;
-      padding: 11px 18px;
-      font-size: 13.5px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-      transition: opacity 0.15s;
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
     }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-gold { background: var(--gold); color: var(--navy); }
     .btn-light { background: #E9EFF9; color: var(--navy); }
     .btn-danger { background: #FEE4E2; color: var(--danger); }
-    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 9px; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 8px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    .nav-tabs {
+      display: flex; gap: 6px; overflow-x: auto; padding: 6px;
+      background: #fff; border: 1px solid var(--border); border-radius: 16px;
+    }
+    .nav-tab {
+      flex: 1; white-space: nowrap; background: transparent; color: var(--muted);
+      padding: 9px 12px; border-radius: 10px; font-size: 12.5px;
+    }
+    .nav-tab.active { background: var(--blue); color: #fff; }
+    .tabs-inline {
+      display: flex; gap: 6px; background: #F1F5F9; padding: 4px; border-radius: 11px; margin-bottom: 10px;
+    }
+    .tabs-inline button { flex: 1; background: transparent; color: var(--muted); padding: 7px; font-size: 12px; }
+    .tabs-inline button.active { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
     .alert {
-      padding: 11px 14px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      display: none;
-      line-height: 1.45;
+      padding: 11px 14px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      display: none; line-height: 1.45;
     }
     .alert.show { display: block; }
     .alert.info { background: #EAF2FF; color: var(--blue); border: 1px solid #C8DCFF; }
     .alert.success { background: #E6F9F1; color: var(--success); border: 1px solid #B7EBD4; }
     .alert.error { background: #FEE4E2; color: var(--danger); border: 1px solid #FECDCA; }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 4px;
+    .list { display: grid; gap: 9px; margin-top: 12px; }
+    .item {
+      border: 1px solid var(--border); border-radius: 13px; padding: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
     }
-    .stat-box {
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 14px;
-    }
-    .stat-val { font-size: 22px; font-weight: 900; color: var(--blue); }
-    .stat-label { font-size: 11px; font-weight: 700; color: var(--muted); }
-    .url-box {
-      background: #F1F5F9;
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: 12px;
-      word-break: break-all;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      background: #F1F5F9;
-      padding: 4px;
-      border-radius: 12px;
-    }
-    .tab-btn {
-      flex: 1;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 10px;
-      border-radius: 9px;
-    }
-    .tab-btn.active {
-      background: #fff;
-      color: var(--navy);
-      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
-    }
-    .pdf-list { display: grid; gap: 10px; margin-top: 12px; }
-    .pdf-item {
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 13px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: #fff;
-    }
-    .pdf-meta h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 800; }
-    .pdf-meta p { margin: 0; font-size: 12px; color: var(--muted); }
+    .item h3 { margin: 0 0 3px; font-size: 14px; font-weight: 800; }
+    .item p { margin: 0; font-size: 11.5px; color: var(--muted); }
     .pill {
-      display: inline-block;
-      background: #EAF2FF;
-      color: var(--blue);
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 10.5px;
-      font-weight: 800;
-      margin-right: 6px;
+      display: inline-block; background: #EAF2FF; color: var(--blue);
+      padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; margin-right: 5px;
     }
     .hidden { display: none !important; }
-    .empty {
-      text-align: center;
-      padding: 28px 12px;
-      color: var(--muted);
-      font-size: 13px;
-    }
     .hint { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .swatch { width: 16px; height: 16px; border-radius: 5px; display: inline-block; vertical-align: middle; margin-right: 6px; }
+    .checkbox-row { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13.5px; }
+    .checkbox-row input { width: auto; }
   </style>
 </head>
 <body>
@@ -241,8 +133,8 @@
       <div class="brand">
         <div class="badge-logo">TW<span>S</span></div>
         <div>
-          <h1>TWS Study Admin Panel</h1>
-          <p>Technologia With Sakib • ১০০% ফ্রি লাইভ PDF ম্যানেজার</p>
+          <h1>TWS Study Admin Panel v2</h1>
+          <p>Technologia With Sakib • সম্পূর্ণ অ্যাপ ও কন্টেন্ট ম্যানেজার (১০০% ফ্রি)</p>
         </div>
       </div>
       <div id="connPill" class="status-pill">সংযুক্ত নয়</div>
@@ -252,569 +144,582 @@
   <main>
     <div id="toast" class="alert"></div>
 
-    <!-- Step 1: GitHub Connection -->
-    <section class="card" id="connectCard">
-      <h2>১. GitHub সার্ভার সংযোগ</h2>
-      <p class="sub">আপনার ফ্রি GitHub Repository-এর তথ্য ও Personal Access Token দিন। এই Token শুধু আপনার এই ব্রাউজারেই সেভ থাকবে—অ্যাপের APK-তে কখনো যাবে না।</p>
+    <!-- GitHub Connection -->
+    <section class="card">
+      <h2>GitHub সার্ভার সংযোগ</h2>
+      <p class="sub">আপনার Token শুধু আপনার ব্রাউজারেই থাকবে—অ্যাপের APK-তে কখনো যাবে না।</p>
       <div class="grid-2">
-        <div>
-          <label for="ghOwner">GitHub Username</label>
-          <input id="ghOwner" type="text" value="Sarawarsakib" />
-        </div>
-        <div>
-          <label for="ghRepo">Repository নাম</label>
-          <input id="ghRepo" type="text" value="tws-study-library" />
-        </div>
-        <div>
-          <label for="ghBranch">Branch</label>
-          <input id="ghBranch" type="text" value="main" />
-        </div>
-        <div>
-          <label for="ghToken">GitHub Personal Access Token</label>
-          <input id="ghToken" type="password" placeholder="ghp_... অথবা github_pat_..." />
-          <div class="hint">কাউকে এই Token শেয়ার করবেন না।</div>
-        </div>
+        <div><label>GitHub Username</label><input id="ghOwner" type="text" value="Sarawarsakib" /></div>
+        <div><label>Repository নাম</label><input id="ghRepo" type="text" value="tws-study-library" /></div>
+        <div><label>Branch</label><input id="ghBranch" type="text" value="main" /></div>
+        <div><label>Personal Access Token</label><input id="ghToken" type="password" placeholder="github_pat_... অথবা ghp_..." /></div>
       </div>
       <div class="btn-row">
         <button class="btn-primary" id="btnConnect">সংযোগ করুন ও লোড করুন</button>
+        <button class="btn-light hidden" id="btnRefresh">Refresh</button>
         <button class="btn-danger hidden" id="btnDisconnect">Logout / Token মুছুন</button>
-      </div>
-      <div id="liveUrlWrap" class="hidden">
-        <div class="hint" style="margin-top:12px;">অ্যাপে যুক্ত করার Public Catalog URL:</div>
-        <div class="url-box">
-          <span id="liveCatalogUrl"></span>
-          <button class="btn-light btn-sm" id="btnCopyUrl" type="button">Copy</button>
-        </div>
       </div>
     </section>
 
-    <!-- Main Dashboard -->
-    <section id="dashboard" class="hidden" style="display:grid; gap:18px;">
-      <div class="stats">
-        <div class="stat-box">
-          <div class="stat-val" id="statTotal">0</div>
-          <div class="stat-label">মোট PDF</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statCats">0</div>
-          <div class="stat-label">সক্রিয় Category</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-val" id="statUpdated" style="font-size:15px; padding-top:5px;">—</div>
-          <div class="stat-label">সর্বশেষ আপডেট</div>
-        </div>
+    <!-- Admin Workspace -->
+    <section id="workspace" class="hidden" style="display:grid; gap:16px;">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-pane="panePdfs">📄 PDFs ও আপডেট</button>
+        <button class="nav-tab" data-pane="paneCats">🗂️ Categories</button>
+        <button class="nav-tab" data-pane="paneBranding">🎨 ব্যানার ও লিংক</button>
+        <button class="nav-tab" data-pane="paneAds">💰 Adsterra Ads</button>
+        <button class="nav-tab" data-pane="paneSecurity">🛡️ Ban ও আপিল</button>
+        <button class="nav-tab" data-pane="paneQuotes">🕌 ইসলামিক উদ্ধৃতি</button>
       </div>
 
-      <!-- Add / Edit PDF -->
-      <section class="card">
-        <h2 id="formHeading">২. নতুন PDF যোগ করুন</h2>
-        <p class="sub">ফাইল আপলোড বা সরাসরি HTTPS PDF লিংক দিয়ে Publish চাপলেই সবার ফোনের TWS Study অ্যাপে আপডেট হয়ে যাবে।</p>
-
-        <input type="hidden" id="editingId" value="" />
+      <!-- TAB 1: PDFs -->
+      <div id="panePdfs" class="card pane">
+        <h2 id="pdfFormHeading">নতুন PDF যোগ করুন</h2>
+        <p class="sub">Publish চাপলেই সবার ফোনের অ্যাপে (Updates + Category) সরাসরি আপডেট হয়ে যাবে।</p>
+        <input type="hidden" id="editingPdfId" />
         <div class="grid-2">
+          <div><label>PDF-এর নাম *</label><input id="pdfTitle" type="text" placeholder="যেমন: SSC Physics Chapter 1 Note" /></div>
+          <div><label>Category *</label><select id="pdfCategory"></select></div>
           <div>
-            <label for="pdfTitle">PDF-এর নাম *</label>
-            <input id="pdfTitle" type="text" placeholder="যেমন: SSC Physics Chapter 1 Note" />
-          </div>
-          <div>
-            <label for="pdfCategory">Category *</label>
-            <select id="pdfCategory">
-              <option>Class 1–10</option>
-              <option selected>SSC</option>
-              <option>HSC</option>
-              <option>Admission</option>
-              <option>Question Bank</option>
-              <option>Job Preparation</option>
-              <option>Scholarship</option>
-              <option>Others</option>
-            </select>
-          </div>
-          <div>
-            <label for="pdfSubject">Subject *</label>
-            <input id="pdfSubject" list="subjectSuggestions" type="text" placeholder="যেমন: Physics, Math, English" />
+            <label>Subject *</label>
+            <input id="pdfSubject" list="subjectSuggestions" type="text" placeholder="যেমন: Physics, Chemistry, Math" />
             <datalist id="subjectSuggestions">
-              <option value="Bangla"></option>
-              <option value="English"></option>
-              <option value="Mathematics"></option>
-              <option value="Higher Math"></option>
-              <option value="Physics"></option>
-              <option value="Chemistry"></option>
-              <option value="Biology"></option>
-              <option value="ICT"></option>
-              <option value="General Knowledge"></option>
-              <option value="Suggestion"></option>
+              <option value="Bangla"></option><option value="English"></option>
+              <option value="Mathematics"></option><option value="Higher Math"></option>
+              <option value="Physics"></option><option value="Chemistry"></option>
+              <option value="Biology"></option><option value="ICT"></option>
+              <option value="Suggestion"></option><option value="Question Bank"></option>
             </datalist>
           </div>
-          <div>
-            <label for="pdfPages">মোট পৃষ্ঠা (ঐচ্ছিক)</label>
-            <input id="pdfPages" type="number" min="0" placeholder="যেমন: 24" />
-          </div>
+          <div><label>মোট পৃষ্ঠা (ঐচ্ছিক)</label><input id="pdfPages" type="number" min="0" placeholder="যেমন: 24" /></div>
         </div>
-
+        <div style="margin-top:10px;"><label>বিবরণ (ঐচ্ছিক)</label><textarea id="pdfDesc" placeholder="সংক্ষিপ্ত তথ্য..."></textarea></div>
         <div style="margin-top:12px;">
-          <label for="pdfDesc">ছোট বিবরণ (ঐচ্ছিক)</label>
-          <textarea id="pdfDesc" placeholder="PDF-টি সম্পর্কে সংক্ষিপ্ত তথ্য লিখুন..."></textarea>
-        </div>
-
-        <div style="margin-top:14px;">
-          <div class="tabs">
-            <button type="button" class="tab-btn active" id="tabUpload">সরাসরি PDF ফাইল Upload</button>
-            <button type="button" class="tab-btn" id="tabUrl">Direct HTTPS Link দিন</button>
+          <div class="tabs-inline">
+            <button type="button" class="active" id="tabUpload">সরাসরি PDF Upload</button>
+            <button type="button" id="tabUrl">Direct HTTPS Link</button>
           </div>
-
           <div id="uploadPane">
-            <label for="pdfFile">PDF ফাইল নির্বাচন করুন (সর্বোচ্চ ২০ MB)</label>
             <input id="pdfFile" type="file" accept="application/pdf,.pdf" />
-            <div class="hint">২০ MB-এর বড় PDF হলে GitHub Releases বা অন্য সরাসরি HTTPS লিংক ব্যবহার করুন।</div>
+            <div class="hint">সর্বোচ্চ ২০ MB। এর বড় হলে GitHub Releases লিংক ব্যবহার করুন।</div>
           </div>
-
           <div id="urlPane" class="hidden">
-            <label for="pdfUrl">Direct PDF URL (https://)</label>
-            <input id="pdfUrl" type="url" placeholder="https://example.com/book.pdf" />
+            <input id="pdfUrl" type="url" placeholder="https://example.com/file.pdf" />
           </div>
         </div>
-
         <div class="btn-row">
-          <button class="btn-gold" id="btnPublish">Publish করুন</button>
-          <button class="btn-light hidden" id="btnCancelEdit" type="button">Edit বাতিল</button>
+          <button class="btn-gold" id="btnPublishPdf">Publish করুন</button>
+          <button class="btn-light hidden" id="btnCancelPdf">Edit বাতিল</button>
         </div>
-      </section>
+        <hr style="margin:18px 0; border:none; border-top:1px solid var(--border);" />
+        <div class="grid-2">
+          <input id="searchPdf" placeholder="নাম বা বিষয় খুঁজুন..." />
+          <select id="filterPdfCat"><option value="">সব Category</option></select>
+        </div>
+        <div id="pdfList" class="list"></div>
+      </div>
 
-      <!-- Existing Catalog List -->
-      <section class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-          <h2>৩. প্রকাশিত PDF তালিকা</h2>
-          <button class="btn-light btn-sm" id="btnRefresh" type="button">Refresh</button>
+      <!-- TAB 2: Categories -->
+      <div id="paneCats" class="card pane hidden">
+        <h2>Categories পরিচালনা</h2>
+        <p class="sub">এখানে নতুন Category যোগ, এডিট, সাজানো (↑/↓) বা মুছে ফেলতে পারবেন—কোনো নতুন APK বানাতে হবে না!</p>
+        <input type="hidden" id="editingCatIdx" value="-1" />
+        <div class="grid-2">
+          <div><label>Category নাম *</label><input id="catTitle" placeholder="যেমন: SSC, HSC, Admission" /></div>
+          <div><label>ছোট সাবটাইটেল</label><input id="catSub" placeholder="যেমন: নোট ও সাজেশন" /></div>
+          <div>
+            <label>আইকন</label>
+            <select id="catIcon">
+              <option value="description">Document (SSC)</option>
+              <option value="library_books">Library Books (HSC)</option>
+              <option value="school">School</option>
+              <option value="workspace_premium">Premium / Admission</option>
+              <option value="quiz">Quiz / Question Bank</option>
+              <option value="work">Job Preparation</option>
+              <option value="emoji_events">Scholarship</option>
+              <option value="science">Science</option>
+              <option value="computer">ICT / Computer</option>
+              <option value="folder">Folder / Others</option>
+            </select>
+          </div>
+          <div><label>রং (Hex)</label><input id="catColor" type="color" value="#0E9F84" style="height:40px; padding:3px;" /></div>
         </div>
-        <div class="grid-2" style="margin-top:12px;">
-          <input id="searchBox" type="text" placeholder="নাম বা বিষয় দিয়ে খুঁজুন..." />
-          <select id="filterCat">
-            <option value="">সব Category</option>
-            <option>Class 1–10</option>
-            <option>SSC</option>
-            <option>HSC</option>
-            <option>Admission</option>
-            <option>Question Bank</option>
-            <option>Job Preparation</option>
-            <option>Scholarship</option>
-            <option>Others</option>
-          </select>
+        <div class="btn-row">
+          <button class="btn-primary" id="btnSaveCat">Category যোগ / Update করুন</button>
+          <button class="btn-light hidden" id="btnCancelCat">বাতিল</button>
         </div>
-        <div id="pdfList" class="pdf-list"></div>
-      </section>
+        <div id="catList" class="list"></div>
+      </div>
+
+      <!-- TAB 3: Branding & Links -->
+      <div id="paneBranding" class="card pane hidden">
+        <h2>ব্যানার, বাটন ও সোশ্যাল লিংক</h2>
+        <p class="sub">অ্যাপের নাম, Home Hero ব্যানার, ঘোষণা ও ৩টি সোশ্যাল লিংক সরাসরি এখান থেকে বদলান।</p>
+        <div class="grid-2">
+          <div><label>App Name</label><input id="brAppName" /></div>
+          <div><label>Brand Subtitle</label><input id="brBrandName" /></div>
+          <div><label>Hero Badge</label><input id="brHeroBadge" /></div>
+          <div><label>Hero Button Text</label><input id="brHeroBtn" /></div>
+        </div>
+        <div style="margin-top:10px;"><label>Hero Title</label><textarea id="brHeroTitle"></textarea></div>
+        <div style="margin-top:10px;"><label>Hero Subtitle</label><input id="brHeroSub" /></div>
+        <div style="margin-top:10px;"><label>ঘোষণা ব্যানার (Announcement — ফাঁকা রাখলে লুকানো থাকবে)</label><input id="brAnnouncement" placeholder="যেমন: ২০২৬ SSC সাজেশন প্রকাশিত হয়েছে!" /></div>
+        <div class="grid-3" style="margin-top:10px;">
+          <div><label>Telegram URL</label><input id="brTelegram" /></div>
+          <div><label>YouTube URL</label><input id="brYoutube" /></div>
+          <div><label>Website URL</label><input id="brWebsite" /></div>
+        </div>
+        <div class="btn-row"><button class="btn-gold" id="btnSaveBranding">পরিবর্তন Publish করুন</button></div>
+      </div>
+
+      <!-- TAB 4: Adsterra Ads -->
+      <div id="paneAds" class="card pane hidden">
+        <h2>Adsterra বিজ্ঞাপন সেটিংস</h2>
+        <p class="sub">অ্যাপের ভেতরেই চলবে (Chrome খুলবে না)। অফলাইন PDF-এ কখনো অ্যাড দেখাবে না।</p>
+        <div class="checkbox-row" style="margin-bottom:12px;">
+          <input type="checkbox" id="adEnabled" />
+          <label for="adEnabled" style="margin:0;">Adsterra বিজ্ঞাপন চালু করুন</label>
+        </div>
+        <div><label>Adsterra Direct Link / Smartlink URL (https://)</label><input id="adUrl" placeholder="https://..." /></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div><label>View করার আগে অপেক্ষা (সেকেন্ড)</label><input id="adViewSec" type="number" min="1" max="20" value="5" /></div>
+          <div><label>Download-এর আগে অপেক্ষা (সেকেন্ড)</label><input id="adDlSec" type="number" min="1" max="20" value="3" /></div>
+        </div>
+        <div style="margin-top:10px;"><label>Ad Blocker সতর্কবার্তা শিরোনাম</label><input id="adWarnTitle" /></div>
+        <div style="margin-top:10px;"><label>Ad Blocker সতর্কবার্তা মেসেজ</label><textarea id="adWarnBody"></textarea></div>
+        <div class="btn-row"><button class="btn-gold" id="btnSaveAds">Ad সেটিংস Publish করুন</button></div>
+      </div>
+
+      <!-- TAB 5: Security & Bans -->
+      <div id="paneSecurity" class="card pane hidden">
+        <h2>সতর্কবার্তা, Ban / Unban ও আপিল সেটিংস</h2>
+        <p class="sub">ফোন নম্বর বা Device ID দিয়ে যেকোনো ব্যবহারকারীকে Ban বা Unban করুন।</p>
+        <div class="grid-3">
+          <div><label>সর্বোচ্চ সতর্কবার্তা সীমা</label><input id="secMaxWarn" type="number" min="2" max="10" value="4" /></div>
+          <div><label>আপিল Telegram URL</label><input id="secAppealTg" /></div>
+          <div><label>আপিল Form URL (ঐচ্ছিক)</label><input id="secAppealForm" placeholder="Google Form / Support Link" /></div>
+        </div>
+        <div class="btn-row"><button class="btn-primary btn-sm" id="btnSaveSecCfg">Security সেটিংস সেভ</button></div>
+        <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+        <h3 style="margin:0 0 8px; font-size:14.5px;">নতুন Ban যুক্ত করুন</h3>
+        <div class="grid-2">
+          <div><label>Phone Number অথবা Device ID *</label><input id="banId" placeholder="যেমন: 017xxxxxxxx" /></div>
+          <div><label>কারণ</label><input id="banReason" placeholder="যেমন: স্ক্রিনশট/কপি করার চেষ্টা" /></div>
+        </div>
+        <div class="btn-row"><button class="btn-danger btn-sm" id="btnAddBan">Ban তালিকাভুক্ত করুন</button></div>
+        <div id="banList" class="list"></div>
+      </div>
+
+      <!-- TAB 6: Islamic Mode Quotes -->
+      <div id="paneQuotes" class="card pane hidden">
+        <h2>ইসলামিক মোড উদ্ধৃতি</h2>
+        <p class="sub">যারা অ্যাপে Islamic Mode চালু করবে, তাদের কাছে এই উদ্ধৃতি ও অনুপ্রেরণামূলক বাণীগুলো দেখাবে।</p>
+        <div style="display:flex; gap:8px;">
+          <input id="newQuote" placeholder="নতুন ইসলামিক বা অনুপ্রেরণামূলক বাণী লিখুন..." />
+          <button class="btn-primary" id="btnAddQuote" type="button">যোগ</button>
+        </div>
+        <div id="quoteList" class="list"></div>
+      </div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = 'tws_admin_gh_cfg_v1';
-    const CATEGORIES = [
-      'Class 1–10', 'SSC', 'HSC', 'Admission',
-      'Question Bank', 'Job Preparation', 'Scholarship', 'Others'
+    const STORAGE_KEY = 'tws_admin_gh_cfg_v2';
+    const DEFAULT_CATS = [
+      { id: 'ssc', title: 'SSC', subtitle: 'নোট, সাজেশন ও টেস্ট পেপার', icon: 'description', color: '#0E9F84' },
+      { id: 'hsc', title: 'HSC', subtitle: 'বিজ্ঞান, মানবিক ও ব্যবসায়', icon: 'library_books', color: '#5B4BDB' }
+    ];
+    const DEFAULT_QUOTES = [
+      '"রাব্বি যিদনি ইলমা" — হে আমার রব! আমার জ্ঞান বৃদ্ধি করে দিন। (সূরা ত্বাহা: ১১৪)',
+      '"যে ব্যক্তি জ্ঞান অন্বেষণের পথে চলে, আল্লাহ তার জন্য জান্নাতের পথ সহজ করে দেন।" (সহীহ মুসলিম)'
     ];
 
     let state = {
-      owner: '',
-      repo: 'tws-study-library',
-      branch: 'main',
-      token: '',
-      catalogSha: null,
-      catalog: { schemaVersion: 1, updatedAt: '', categories: CATEGORIES, pdfs: [] },
-      mode: 'upload'
+      owner: 'Sarawarsakib', repo: 'tws-study-library', branch: 'main', token: '',
+      sha: null, mode: 'upload',
+      catalog: {
+        schemaVersion: 2, updatedAt: '', branding: {}, ads: {}, security: { maxWarnings: 4, bannedUsers: [] },
+        islamicQuotes: DEFAULT_QUOTES, categories: DEFAULT_CATS, pdfs: []
+      }
     };
 
-    const $ = (id) => document.getElementById(id);
+    const $ = id => document.getElementById(id);
+    const today = () => new Date().toISOString().slice(0, 10);
+    const esc = s => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
-    function showToast(msg, type = 'info') {
+    function toast(msg, type = 'info') {
       const el = $('toast');
       el.textContent = msg;
       el.className = 'alert show ' + type;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function hideToast() {
-      $('toast').className = 'alert';
-    }
-
-    function utf8ToBase64(str) {
+    function utf8ToB64(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      }
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return btoa(bin);
     }
-
-    function base64ToUtf8(b64) {
-      const clean = b64.replace(/\s+/g, '');
-      const bin = atob(clean);
+    function b64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s+/g, ''));
       const bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new TextDecoder().decode(bytes);
     }
-
-    function arrayBufferToBase64(buf) {
+    function bufToB64(buf) {
       const bytes = new Uint8Array(buf);
       let bin = '';
-      for (let i = 0; i < bytes.length; i += 0x8000) {
-        bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-      }
+      for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return btoa(bin);
     }
-
-    function formatBytes(bytes) {
-      if (!bytes || bytes <= 0) return '';
-      if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
-      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-    }
-
-    function todayIso() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    function apiUrl(path) {
+    function api(path) {
       return `https://api.github.com/repos/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.repo)}/contents/${path}`;
     }
-
-    async function ghRequest(url, options = {}) {
-      const res = await fetch(url, {
-        ...options,
+    async function gh(url, opts = {}) {
+      const r = await fetch(url, {
+        ...opts,
         headers: {
           'Authorization': `Bearer ${state.token}`,
           'Accept': 'application/vnd.github+json',
           'Content-Type': 'application/json',
-          ...(options.headers || {})
+          ...(opts.headers || {})
         }
       });
-      if (!res.ok) {
-        const errBody = await res.json().catch(() => ({}));
-        throw new Error(errBody.message || `GitHub Error (${res.status})`);
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.message || `GitHub Error ${r.status}`);
       }
-      return res.json();
+      return r.json();
+    }
+
+    function normalizeCatalog(raw) {
+      const cats = Array.isArray(raw.categories) && raw.categories.length
+        ? raw.categories.map(c => typeof c === 'string'
+            ? { id: c.toLowerCase(), title: c, subtitle: 'শিক্ষামূলক PDF', icon: c === 'HSC' ? 'library_books' : 'description', color: c === 'HSC' ? '#5B4BDB' : '#0E9F84' }
+            : c)
+        : DEFAULT_CATS.slice();
+      return {
+        schemaVersion: 2,
+        updatedAt: raw.updatedAt || today(),
+        branding: {
+          appName: 'TWS Study', brandName: 'Technologia With Sakib',
+          heroBadge: 'LEARN • SAVE • GROW',
+          heroTitle: 'সব PDF বই, নোট ও গাইড\nএখন এক জায়গায়।',
+          heroSubtitle: 'আগে ইন-অ্যাপে দেখুন, পছন্দ হলে অফলাইনে সেভ করুন।',
+          heroButtonText: 'টেলিগ্রাম চ্যানেলে যুক্ত হন', announcement: '',
+          telegramUrl: 'https://t.me/TechnologiaWithSakib',
+          youtubeUrl: 'https://www.youtube.com/@TechnologiaWithSakib',
+          websiteUrl: 'https://technologia-with-sakib.blogspot.com/',
+          ...(raw.branding || {})
+        },
+        ads: {
+          enabled: false, adsterraUrl: '', viewWaitSeconds: 5, downloadWaitSeconds: 3,
+          adBlockWarningTitle: 'Ad Blocker চালু রয়েছে',
+          adBlockWarningBody: 'আমরা সব শিক্ষামূলক PDF সম্পূর্ণ ফ্রিতে দিচ্ছি। আমাদের সামান্য সহায়তা করতে অনুগ্রহ করে কিছুক্ষণের জন্য Ad Blocker বন্ধ করুন—পড়া শেষ হলে আবার চালু করে নিতে পারেন।',
+          ...(raw.ads || {})
+        },
+        security: {
+          maxWarnings: 4, appealTelegramUrl: 'https://t.me/TechnologiaWithSakib',
+          appealFormUrl: '', bannedUsers: [], ...(raw.security || {})
+        },
+        islamicQuotes: Array.isArray(raw.islamicQuotes) && raw.islamicQuotes.length
+          ? raw.islamicQuotes : DEFAULT_QUOTES.slice(),
+        categories: cats,
+        pdfs: Array.isArray(raw.pdfs) ? raw.pdfs : []
+      };
     }
 
     async function loadCatalog() {
-      showToast('ক্যাটালগ লোড হচ্ছে...', 'info');
-      const data = await ghRequest(`${apiUrl('catalog.json')}?ref=${encodeURIComponent(state.branch)}`);
-      state.catalogSha = data.sha;
-      const parsed = JSON.parse(base64ToUtf8(data.content));
-      state.catalog = {
-        schemaVersion: 1,
-        updatedAt: parsed.updatedAt || todayIso(),
-        categories: CATEGORIES,
-        pdfs: Array.isArray(parsed.pdfs) ? parsed.pdfs : []
-      };
-      renderDashboard();
-      hideToast();
+      const data = await gh(`${api('catalog.json')}?ref=${encodeURIComponent(state.branch)}`);
+      state.sha = data.sha;
+      state.catalog = normalizeCatalog(JSON.parse(b64ToUtf8(data.content)));
+      renderAll();
     }
 
-    async function saveCatalog(commitMessage) {
-      // Always fetch latest SHA first to avoid 409 conflict
-      const latest = await ghRequest(`${apiUrl('catalog.json')}?ref=${encodeURIComponent(state.branch)}`);
-      state.catalogSha = latest.sha;
-      state.catalog.updatedAt = todayIso();
-      const bodyStr = JSON.stringify(state.catalog, null, 2) + '\n';
-      const res = await ghRequest(apiUrl('catalog.json'), {
+    async function saveCatalog(msg) {
+      const latest = await gh(`${api('catalog.json')}?ref=${encodeURIComponent(state.branch)}`);
+      state.sha = latest.sha;
+      state.catalog.schemaVersion = 2;
+      state.catalog.updatedAt = today();
+      const res = await gh(api('catalog.json'), {
         method: 'PUT',
         body: JSON.stringify({
-          message: commitMessage,
-          content: utf8ToBase64(bodyStr),
-          sha: state.catalogSha,
-          branch: state.branch
+          message: msg,
+          content: utf8ToB64(JSON.stringify(state.catalog, null, 2) + '\n'),
+          sha: state.sha, branch: state.branch
         })
       });
-      state.catalogSha = res.content.sha;
+      state.sha = res.content.sha;
     }
 
-    async function uploadPdfFile(file) {
-      if (file.size > 20 * 1024 * 1024) {
-        throw new Error('ফাইলটি ২০ MB-এর বড়। GitHub Releases বা অন্য Direct HTTPS লিংক ব্যবহার করুন।');
-      }
-      const buf = await file.arrayBuffer();
-      const header = new TextDecoder().decode(new Uint8Array(buf.slice(0, 5)));
-      if (header !== '%PDF-') {
-        throw new Error('নির্বাচিত ফাইলটি একটি বৈধ PDF ফাইল নয়।');
-      }
-      const cleanName = file.name
-        .toLowerCase()
-        .replace(/[^a-z0-9._-]/g, '_')
-        .replace(/_+/g, '_');
-      const finalName = `${Date.now()}_${cleanName.endsWith('.pdf') ? cleanName : cleanName + '.pdf'}`;
-      const path = `pdfs/${finalName}`;
-      showToast('PDF ফাইল GitHub-এ আপলোড হচ্ছে...', 'info');
-      await ghRequest(apiUrl(path), {
-        method: 'PUT',
-        body: JSON.stringify({
-          message: `Upload PDF: ${finalName}`,
-          content: arrayBufferToBase64(buf),
-          branch: state.branch
-        })
-      });
-      return {
-        url: `https://raw.githubusercontent.com/${state.owner}/${state.repo}/${state.branch}/${path}`,
-        sizeBytes: file.size,
-        repoPath: path
-      };
-    }
+    function renderAll() {
+      const c = state.catalog;
+      // Populate category dropdowns
+      const catOpts = c.categories.map(x => `<option value="${esc(x.title)}">${esc(x.title)}</option>`).join('');
+      $('pdfCategory').innerHTML = catOpts;
+      $('filterPdfCat').innerHTML = '<option value="">সব Category</option>' + catOpts;
 
-    function renderDashboard() {
-      const pdfs = state.catalog.pdfs || [];
-      const activeCats = new Set(pdfs.map(p => p.category)).size;
-      $('statTotal').textContent = pdfs.length;
-      $('statCats').textContent = activeCats;
-      $('statUpdated').textContent = state.catalog.updatedAt || '—';
-
-      const q = ($('searchBox').value || '').trim().toLowerCase();
-      const fc = $('filterCat').value;
-      const filtered = pdfs.filter(p => {
-        if (fc && p.category !== fc) return false;
-        if (!q) return true;
-        return `${p.title} ${p.subject} ${p.category} ${p.description || ''}`.toLowerCase().includes(q);
-      });
-
-      const list = $('pdfList');
-      list.innerHTML = '';
-      if (filtered.length === 0) {
-        list.innerHTML = '<div class="empty">এখনো কোনো PDF পাওয়া যায়নি। ওপরের ফর্ম থেকে প্রথম PDF Publish করুন!</div>';
-        return;
-      }
-
-      for (const item of filtered) {
-        const div = document.createElement('div');
-        div.className = 'pdf-item';
-        const sizeStr = formatBytes(item.sizeBytes);
-        div.innerHTML = `
-          <div class="pdf-meta" style="flex:1; min-width:200px;">
-            <h3>${escapeHtml(item.title)}</h3>
-            <p>
-              <span class="pill">${escapeHtml(item.category)}</span>
-              <strong>${escapeHtml(item.subject || 'General')}</strong>
-              ${sizeStr ? ' • ' + sizeStr : ''}
-              ${item.pages ? ' • ' + item.pages + ' পৃষ্ঠা' : ''}
-            </p>
+      // PDFs
+      const q = ($('searchPdf').value || '').toLowerCase();
+      const fc = $('filterPdfCat').value;
+      const pdfs = c.pdfs.filter(p => (!fc || p.category === fc) && (!q || `${p.title} ${p.subject} ${p.category}`.toLowerCase().includes(q)));
+      $('pdfList').innerHTML = pdfs.length ? pdfs.map(p => `
+        <div class="item">
+          <div style="flex:1; min-width:190px;">
+            <h3>${esc(p.title)}</h3>
+            <p><span class="pill">${esc(p.category)}</span><strong>${esc(p.subject)}</strong> ${p.updatedAt ? '• ' + esc(p.updatedAt) : ''}</p>
           </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener">
-              <button type="button" class="btn-light btn-sm">দেখুন</button>
-            </a>
-            <button type="button" class="btn-light btn-sm" data-edit="${escapeAttr(item.id)}">Edit</button>
-            <button type="button" class="btn-danger btn-sm" data-del="${escapeAttr(item.id)}">Delete</button>
+          <div style="display:flex; gap:6px;">
+            <a href="${esc(p.url)}" target="_blank"><button class="btn-light btn-sm" type="button">দেখুন</button></a>
+            <button class="btn-light btn-sm" data-edit-pdf="${esc(p.id)}">Edit</button>
+            <button class="btn-danger btn-sm" data-del-pdf="${esc(p.id)}">Delete</button>
           </div>
-        `;
-        list.appendChild(div);
-      }
+        </div>`).join('') : '<p class="hint">কোনো PDF পাওয়া যায়নি।</p>';
 
-      list.querySelectorAll('[data-edit]').forEach(btn => {
-        btn.onclick = () => startEdit(btn.getAttribute('data-edit'));
-      });
-      list.querySelectorAll('[data-del]').forEach(btn => {
-        btn.onclick = () => deleteItem(btn.getAttribute('data-del'));
-      });
+      $('pdfList').querySelectorAll('[data-edit-pdf]').forEach(b => b.onclick = () => editPdf(b.dataset.editPdf));
+      $('pdfList').querySelectorAll('[data-del-pdf]').forEach(b => b.onclick = () => safeAction(delPdf)(b.dataset.delPdf));
+
+      // Categories
+      $('catList').innerHTML = c.categories.map((cat, i) => `
+        <div class="item">
+          <div><h3><span class="swatch" style="background:${esc(cat.color || '#0E9F84')}"></span>${esc(cat.title)}</h3><p>${esc(cat.subtitle)}</p></div>
+          <div style="display:flex; gap:5px;">
+            <button class="btn-light btn-sm" data-up="${i}" ${i === 0 ? 'disabled' : ''}>↑</button>
+            <button class="btn-light btn-sm" data-dn="${i}" ${i === c.categories.length - 1 ? 'disabled' : ''}>↓</button>
+            <button class="btn-light btn-sm" data-edit-cat="${i}">Edit</button>
+            <button class="btn-danger btn-sm" data-del-cat="${i}">Delete</button>
+          </div>
+        </div>`).join('');
+      $('catList').querySelectorAll('[data-up]').forEach(b => b.onclick = () => safeAction(moveCat)(+b.dataset.up, -1));
+      $('catList').querySelectorAll('[data-dn]').forEach(b => b.onclick = () => safeAction(moveCat)(+b.dataset.dn, 1));
+      $('catList').querySelectorAll('[data-edit-cat]').forEach(b => b.onclick = () => editCat(+b.dataset.editCat));
+      $('catList').querySelectorAll('[data-del-cat]').forEach(b => b.onclick = () => safeAction(delCat)(+b.dataset.delCat));
+
+      // Branding
+      const br = c.branding;
+      $('brAppName').value = br.appName; $('brBrandName').value = br.brandName;
+      $('brHeroBadge').value = br.heroBadge; $('brHeroTitle').value = br.heroTitle;
+      $('brHeroSub').value = br.heroSubtitle; $('brHeroBtn').value = br.heroButtonText;
+      $('brAnnouncement').value = br.announcement || '';
+      $('brTelegram').value = br.telegramUrl; $('brYoutube').value = br.youtubeUrl; $('brWebsite').value = br.websiteUrl;
+
+      // Ads
+      const ad = c.ads;
+      $('adEnabled').checked = !!ad.enabled; $('adUrl').value = ad.adsterraUrl || '';
+      $('adViewSec').value = ad.viewWaitSeconds || 5; $('adDlSec').value = ad.downloadWaitSeconds || 3;
+      $('adWarnTitle').value = ad.adBlockWarningTitle || ''; $('adWarnBody').value = ad.adBlockWarningBody || '';
+
+      // Security
+      const sec = c.security;
+      $('secMaxWarn').value = sec.maxWarnings || 4;
+      $('secAppealTg').value = sec.appealTelegramUrl || '';
+      $('secAppealForm').value = sec.appealFormUrl || '';
+      $('banList').innerHTML = (sec.bannedUsers || []).length ? sec.bannedUsers.map((u, i) => `
+        <div class="item">
+          <div><h3>${esc(u.identifier)}</h3><p>${esc(u.reason)} ${u.date ? '• ' + esc(u.date) : ''}</p></div>
+          <button class="btn-light btn-sm" data-unban="${i}">Unban করুন</button>
+        </div>`).join('') : '<p class="hint">বর্তমানে কোনো ব্যবহারকারী Ban তালিকাভুক্ত নেই।</p>';
+      $('banList').querySelectorAll('[data-unban]').forEach(b => b.onclick = () => safeAction(unban)(+b.dataset.unban));
+
+      // Quotes
+      $('quoteList').innerHTML = c.islamicQuotes.map((qt, i) => `
+        <div class="item">
+          <div style="flex:1;">${esc(qt)}</div>
+          <button class="btn-danger btn-sm" data-del-q="${i}">Delete</button>
+        </div>`).join('');
+      $('quoteList').querySelectorAll('[data-del-q]').forEach(b => b.onclick = () => safeAction(delQuote)(+b.dataset.delQ));
     }
 
-    function escapeHtml(s) {
-      return String(s || '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    // PDF actions
+    function editPdf(id) {
+      const p = state.catalog.pdfs.find(x => x.id === id);
+      if (!p) return;
+      $('editingPdfId').value = p.id; $('pdfFormHeading').textContent = 'PDF Edit করুন';
+      $('btnPublishPdf').textContent = 'Update Publish'; $('btnCancelPdf').classList.remove('hidden');
+      $('pdfTitle').value = p.title; $('pdfCategory').value = p.category;
+      $('pdfSubject').value = p.subject; $('pdfPages').value = p.pages || '';
+      $('pdfDesc').value = p.description || ''; $('pdfUrl').value = p.url || '';
+      setMode('url');
     }
-    function escapeAttr(s) { return escapeHtml(s); }
-
-    function setMode(mode) {
-      state.mode = mode;
-      $('tabUpload').classList.toggle('active', mode === 'upload');
-      $('tabUrl').classList.toggle('active', mode === 'url');
-      $('uploadPane').classList.toggle('hidden', mode !== 'upload');
-      $('urlPane').classList.toggle('hidden', mode !== 'url');
-    }
-
-    function resetForm() {
-      $('editingId').value = '';
-      $('formHeading').textContent = '২. নতুন PDF যোগ করুন';
-      $('btnPublish').textContent = 'Publish করুন';
-      $('btnCancelEdit').classList.add('hidden');
-      $('pdfTitle').value = '';
-      $('pdfSubject').value = '';
-      $('pdfPages').value = '';
-      $('pdfDesc').value = '';
-      $('pdfFile').value = '';
-      $('pdfUrl').value = '';
+    function resetPdfForm() {
+      $('editingPdfId').value = ''; $('pdfFormHeading').textContent = 'নতুন PDF যোগ করুন';
+      $('btnPublishPdf').textContent = 'Publish করুন'; $('btnCancelPdf').classList.add('hidden');
+      ['pdfTitle','pdfSubject','pdfPages','pdfDesc','pdfFile','pdfUrl'].forEach(i => $(i).value = '');
       setMode('upload');
     }
-
-    function startEdit(id) {
-      const item = state.catalog.pdfs.find(x => x.id === id);
-      if (!item) return;
-      $('editingId').value = item.id;
-      $('formHeading').textContent = 'PDF তথ্য সম্পাদনা (Edit)';
-      $('btnPublish').textContent = 'Update Publish করুন';
-      $('btnCancelEdit').classList.remove('hidden');
-      $('pdfTitle').value = item.title;
-      $('pdfCategory').value = item.category;
-      $('pdfSubject').value = item.subject;
-      $('pdfPages').value = item.pages || '';
-      $('pdfDesc').value = item.description || '';
-      $('pdfUrl').value = item.url || '';
-      setMode('url');
-      window.scrollTo({ top: 180, behavior: 'smooth' });
+    async function delPdf(id) {
+      if (!confirm('এই PDF তালিকা থেকে মুছে ফেলবেন?')) return;
+      state.catalog.pdfs = state.catalog.pdfs.filter(x => x.id !== id);
+      await saveCatalog('Delete PDF'); renderAll(); toast('PDF মুছে ফেলা হয়েছে!', 'success');
     }
-
-    async function deleteItem(id) {
-      const item = state.catalog.pdfs.find(x => x.id === id);
-      if (!item) return;
-      if (!confirm(`"${item.title}" PDF-টি তালিকা থেকে মুছে ফেলবেন?`)) return;
-      try {
-        showToast('মুছে ফেলা হচ্ছে...', 'info');
-        state.catalog.pdfs = state.catalog.pdfs.filter(x => x.id !== id);
-        await saveCatalog(`Delete PDF entry: ${item.title}`);
-        renderDashboard();
-        showToast('সফলভাবে মুছে ফেলা হয়েছে!', 'success');
-      } catch (e) {
-        showToast('ত্রুটি: ' + e.message, 'error');
-      }
+    function setMode(m) {
+      state.mode = m;
+      $('tabUpload').classList.toggle('active', m === 'upload');
+      $('tabUrl').classList.toggle('active', m === 'url');
+      $('uploadPane').classList.toggle('hidden', m !== 'upload');
+      $('urlPane').classList.toggle('hidden', m !== 'url');
     }
-
-    async function handlePublish() {
-      const btn = $('btnPublish');
+    async function publishPdf() {
       const title = $('pdfTitle').value.trim();
-      const category = $('pdfCategory').value;
-      const subject = $('pdfSubject').value.trim() || 'General';
-      const description = $('pdfDesc').value.trim();
-      const pages = parseInt($('pdfPages').value || '0', 10) || 0;
-      const editingId = $('editingId').value;
-
-      if (!title) {
-        showToast('PDF-এর নাম লিখুন।', 'error');
-        return;
-      }
-
-      btn.disabled = true;
+      if (!title) return toast('PDF-এর নাম লিখুন।', 'error');
+      const btn = $('btnPublishPdf'); btn.disabled = true;
       try {
-        let finalUrl = $('pdfUrl').value.trim();
-        let sizeBytes = 0;
-
+        let url = $('pdfUrl').value.trim(), sizeBytes = 0;
         if (state.mode === 'upload') {
-          const file = $('pdfFile').files[0];
-          if (!file) {
-            throw new Error('একটি PDF ফাইল সিলেক্ট করুন অথবা "Direct HTTPS Link" ট্যাব ব্যবহার করুন।');
-          }
-          const uploaded = await uploadPdfFile(file);
-          finalUrl = uploaded.url;
-          sizeBytes = uploaded.sizeBytes;
-        } else {
-          if (!finalUrl.startsWith('https://')) {
-            throw new Error('সঠিক https:// সরাসরি PDF লিংক দিন।');
-          }
-        }
+          const f = $('pdfFile').files[0];
+          if (!f) throw new Error('একটি PDF ফাইল নির্বাচন করুন।');
+          if (f.size > 20 * 1024 * 1024) throw new Error('ফাইলটি ২০ MB-এর বড়। Direct HTTPS Link দিন।');
+          const buf = await f.arrayBuffer();
+          if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 5))) !== '%PDF-') throw new Error('বৈধ PDF ফাইল নয়।');
+          const name = `${Date.now()}_${f.name.toLowerCase().replace(/[^a-z0-9._-]/g,'_')}`;
+          toast('PDF আপলোড হচ্ছে...', 'info');
+          await gh(api(`pdfs/${name}`), { method: 'PUT', body: JSON.stringify({ message: `Upload ${name}`, content: bufToB64(buf), branch: state.branch }) });
+          url = `https://raw.githubusercontent.com/${state.owner}/${state.repo}/${state.branch}/pdfs/${name}`;
+          sizeBytes = f.size;
+        } else if (!url.startsWith('https://')) throw new Error('সঠিক https:// লিংক দিন।');
 
-        if (editingId) {
-          const idx = state.catalog.pdfs.findIndex(x => x.id === editingId);
-          if (idx >= 0) {
-            const old = state.catalog.pdfs[idx];
-            state.catalog.pdfs[idx] = {
-              ...old,
-              title, category, subject, description, pages,
-              url: finalUrl,
-              sizeBytes: sizeBytes || old.sizeBytes || 0,
-              updatedAt: todayIso()
-            };
-          }
-          showToast('Catalog আপডেট হচ্ছে...', 'info');
-          await saveCatalog(`Update PDF: ${title}`);
-          showToast('PDF সফলভাবে Update হয়েছে! অ্যাপে Refresh করলেই দেখা যাবে।', 'success');
+        const eid = $('editingPdfId').value;
+        const payload = {
+          title, category: $('pdfCategory').value, subject: $('pdfSubject').value.trim() || 'General',
+          description: $('pdfDesc').value.trim(), pages: +$('pdfPages').value || 0, url, updatedAt: today()
+        };
+        if (eid) {
+          const i = state.catalog.pdfs.findIndex(x => x.id === eid);
+          if (i >= 0) state.catalog.pdfs[i] = { ...state.catalog.pdfs[i], ...payload, sizeBytes: sizeBytes || state.catalog.pdfs[i].sizeBytes || 0 };
         } else {
-          const entry = {
-            id: `tws_${Date.now()}`,
-            title,
-            description,
-            url: finalUrl,
-            category,
-            subject,
-            sizeBytes,
-            pages,
-            updatedAt: todayIso()
-          };
-          state.catalog.pdfs.unshift(entry);
-          showToast('Catalog-এ Publish হচ্ছে...', 'info');
-          await saveCatalog(`Add PDF: ${title}`);
-          showToast('নতুন PDF সফলভাবে Publish হয়েছে! অ্যাপে এখনই আপডেট হয়ে যাবে।', 'success');
+          state.catalog.pdfs.unshift({ id: `tws_${Date.now()}`, ...payload, sizeBytes });
         }
-
-        resetForm();
-        renderDashboard();
-      } catch (e) {
-        showToast('ত্রুটি: ' + e.message, 'error');
-      } finally {
-        btn.disabled = false;
-      }
+        await saveCatalog(eid ? `Update PDF: ${title}` : `Add PDF: ${title}`);
+        resetPdfForm(); renderAll(); toast('সফলভাবে Publish হয়েছে! অ্যাপে সাথে সাথে আপডেট হবে।', 'success');
+      } catch (e) { toast('ত্রুটি: ' + e.message, 'error'); } finally { btn.disabled = false; }
     }
 
+    // Category actions
+    function editCat(i) {
+      const c = state.catalog.categories[i];
+      $('editingCatIdx').value = i; $('catTitle').value = c.title; $('catSub').value = c.subtitle;
+      $('catIcon').value = c.icon || 'folder'; $('catColor').value = c.color || '#0E9F84';
+      $('btnCancelCat').classList.remove('hidden');
+    }
+    async function saveCat() {
+      const title = $('catTitle').value.trim(); if (!title) return toast('Category নাম লিখুন।', 'error');
+      const obj = { id: title.toLowerCase().replace(/[^a-z0-9]+/g,'_'), title, subtitle: $('catSub').value.trim() || 'শিক্ষামূলক PDF', icon: $('catIcon').value, color: $('catColor').value };
+      const idx = +$('editingCatIdx').value;
+      if (idx >= 0) state.catalog.categories[idx] = obj; else state.catalog.categories.push(obj);
+      $('editingCatIdx').value = -1; $('catTitle').value = ''; $('catSub').value = ''; $('btnCancelCat').classList.add('hidden');
+      await saveCatalog(`Update category: ${title}`); renderAll(); toast('Category আপডেট হয়েছে!', 'success');
+    }
+    async function moveCat(i, dir) {
+      const j = i + dir; if (j < 0 || j >= state.catalog.categories.length) return;
+      [state.catalog.categories[i], state.catalog.categories[j]] = [state.catalog.categories[j], state.catalog.categories[i]];
+      await saveCatalog('Reorder categories'); renderAll(); toast('ক্রম আপডেট হয়েছে!', 'success');
+    }
+    async function delCat(i) {
+      if (!confirm('এই Category মুছে ফেলবেন?')) return;
+      state.catalog.categories.splice(i, 1);
+      await saveCatalog('Delete category'); renderAll(); toast('Category মুছে ফেলা হয়েছে!', 'success');
+    }
+
+    // Branding / Ads / Security / Quotes
+    async function saveBranding() {
+      state.catalog.branding = {
+        appName: $('brAppName').value.trim() || 'TWS Study',
+        brandName: $('brBrandName').value.trim() || 'Technologia With Sakib',
+        heroBadge: $('brHeroBadge').value.trim(), heroTitle: $('brHeroTitle').value,
+        heroSubtitle: $('brHeroSub').value.trim(), heroButtonText: $('brHeroBtn').value.trim(),
+        announcement: $('brAnnouncement').value.trim(),
+        telegramUrl: $('brTelegram').value.trim(), youtubeUrl: $('brYoutube').value.trim(), websiteUrl: $('brWebsite').value.trim()
+      };
+      await saveCatalog('Update branding'); toast('ব্যানার ও লিংক Publish হয়েছে!', 'success');
+    }
+    async function saveAds() {
+      state.catalog.ads = {
+        enabled: $('adEnabled').checked, adsterraUrl: $('adUrl').value.trim(),
+        viewWaitSeconds: Math.max(1, +$('adViewSec').value || 5),
+        downloadWaitSeconds: Math.max(1, +$('adDlSec').value || 3),
+        adBlockWarningTitle: $('adWarnTitle').value.trim(), adBlockWarningBody: $('adWarnBody').value.trim()
+      };
+      await saveCatalog('Update Adsterra settings'); toast('Ad সেটিংস Publish হয়েছে!', 'success');
+    }
+    async function saveSecCfg() {
+      state.catalog.security.maxWarnings = Math.max(2, +$('secMaxWarn').value || 4);
+      state.catalog.security.appealTelegramUrl = $('secAppealTg').value.trim();
+      state.catalog.security.appealFormUrl = $('secAppealForm').value.trim();
+      await saveCatalog('Update security settings'); toast('Security সেটিংস সেভ হয়েছে!', 'success');
+    }
+    async function addBan() {
+      const id = $('banId').value.trim(); if (!id) return toast('Phone বা Device ID দিন।', 'error');
+      state.catalog.security.bannedUsers.unshift({ identifier: id, reason: $('banReason').value.trim() || 'নিয়ম ভঙ্গের কারণে Ban', date: today() });
+      $('banId').value = ''; $('banReason').value = '';
+      await saveCatalog(`Ban user ${id}`); renderAll(); toast('Ban তালিকা আপডেট হয়েছে!', 'success');
+    }
+    async function unban(i) {
+      state.catalog.security.bannedUsers.splice(i, 1);
+      await saveCatalog('Unban user'); renderAll(); toast('Unban সম্পন্ন হয়েছে!', 'success');
+    }
+    async function addQuote() {
+      const q = $('newQuote').value.trim(); if (!q) return;
+      state.catalog.islamicQuotes.unshift(q); $('newQuote').value = '';
+      await saveCatalog('Add Islamic quote'); renderAll(); toast('উদ্ধৃতি যোগ হয়েছে!', 'success');
+    }
+    async function delQuote(i) {
+      state.catalog.islamicQuotes.splice(i, 1);
+      await saveCatalog('Delete Islamic quote'); renderAll(); toast('উদ্ধৃতি মুছে ফেলা হয়েছে!', 'success');
+    }
+
+    // Connect
     async function connect() {
-      state.owner = $('ghOwner').value.trim();
-      state.repo = $('ghRepo').value.trim() || 'tws-study-library';
-      state.branch = $('ghBranch').value.trim() || 'main';
-      state.token = $('ghToken').value.trim();
-
-      if (!state.owner || !state.token) {
-        showToast('GitHub Username এবং Personal Access Token দিন।', 'error');
-        return;
-      }
-
+      state.owner = $('ghOwner').value.trim(); state.repo = $('ghRepo').value.trim();
+      state.branch = $('ghBranch').value.trim() || 'main'; state.token = $('ghToken').value.trim();
+      if (!state.owner || !state.token) return toast('Username এবং Token দিন।', 'error');
       $('btnConnect').disabled = true;
       try {
         await loadCatalog();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          owner: state.owner,
-          repo: state.repo,
-          branch: state.branch,
-          token: state.token
-        }));
-        $('connPill').textContent = 'সংযুক্ত ✓';
-        $('connPill').classList.add('ok');
-        $('dashboard').classList.remove('hidden');
-        $('btnDisconnect').classList.remove('hidden');
-        const publicUrl = `https://${state.owner}.github.io/${state.repo}/catalog.json`;
-        $('liveCatalogUrl').textContent = publicUrl;
-        $('liveUrlWrap').classList.remove('hidden');
-        showToast('GitHub সার্ভার সফলভাবে সংযুক্ত হয়েছে!', 'success');
-      } catch (e) {
-        showToast('সংযোগ হয়নি: ' + e.message, 'error');
-      } finally {
-        $('btnConnect').disabled = false;
-      }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ owner: state.owner, repo: state.repo, branch: state.branch, token: state.token }));
+        $('connPill').textContent = 'সংযুক্ত ✓'; $('connPill').classList.add('ok');
+        $('workspace').classList.remove('hidden'); $('btnRefresh').classList.remove('hidden'); $('btnDisconnect').classList.remove('hidden');
+        toast('সফলভাবে সংযুক্ত হয়েছে!', 'success');
+      } catch (e) { toast('সংযোগ হয়নি: ' + e.message, 'error'); } finally { $('btnConnect').disabled = false; }
     }
 
     function disconnect() {
-      localStorage.removeItem(STORAGE_KEY);
-      state.token = '';
-      $('ghToken').value = '';
-      $('dashboard').classList.add('hidden');
-      $('btnDisconnect').classList.add('hidden');
-      $('liveUrlWrap').classList.add('hidden');
-      $('connPill').textContent = 'সংযুক্ত নয়';
-      $('connPill').classList.remove('ok');
-      showToast('Token মুছে ফেলা হয়েছে।', 'info');
+      localStorage.removeItem(STORAGE_KEY); state.token = ''; $('ghToken').value = '';
+      $('workspace').classList.add('hidden'); $('btnRefresh').classList.add('hidden'); $('btnDisconnect').classList.add('hidden');
+      $('connPill').textContent = 'সংযুক্ত নয়'; $('connPill').classList.remove('ok');
+      toast('Token মুছে ফেলা হয়েছে।', 'info');
     }
 
-    $('btnConnect').onclick = connect;
-    $('btnDisconnect').onclick = disconnect;
-    $('btnPublish').onclick = handlePublish;
-    $('btnCancelEdit').onclick = resetForm;
-    $('btnRefresh').onclick = loadCatalog;
-    $('tabUpload').onclick = () => setMode('upload');
-    $('tabUrl').onclick = () => setMode('url');
-    $('searchBox').oninput = renderDashboard;
-    $('filterCat').onchange = renderDashboard;
-    $('btnCopyUrl').onclick = async () => {
-      await navigator.clipboard.writeText($('liveCatalogUrl').textContent);
-      showToast('Public Catalog URL কপি করা হয়েছে!', 'success');
-    };
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.pane').forEach(p => p.classList.add('hidden'));
+        tab.classList.add('active'); $(tab.dataset.pane).classList.remove('hidden');
+      };
+    });
 
-    // Restore saved settings automatically
+    function safeAction(fn) {
+      return async (...args) => {
+        try {
+          await fn(...args);
+        } catch (e) {
+          toast('ত্রুটি: ' + (e && e.message ? e.message : e), 'error');
+        }
+      };
+    }
+
+    $('btnConnect').onclick = connect; $('btnDisconnect').onclick = disconnect; $('btnRefresh').onclick = safeAction(async () => { await loadCatalog(); toast('Refresh সম্পন্ন!', 'success'); });
+    $('btnPublishPdf').onclick = publishPdf; $('btnCancelPdf').onclick = resetPdfForm;
+    $('tabUpload').onclick = () => setMode('upload'); $('tabUrl').onclick = () => setMode('url');
+    $('searchPdf').oninput = renderAll; $('filterPdfCat').onchange = renderAll;
+    $('btnSaveCat').onclick = safeAction(saveCat); $('btnCancelCat').onclick = () => { $('editingCatIdx').value = -1; $('catTitle').value = ''; $('catSub').value = ''; $('btnCancelCat').classList.add('hidden'); };
+    $('btnSaveBranding').onclick = safeAction(saveBranding); $('btnSaveAds').onclick = safeAction(saveAds);
+    $('btnSaveSecCfg').onclick = safeAction(saveSecCfg); $('btnAddBan').onclick = safeAction(addBan); $('btnAddQuote').onclick = safeAction(addQuote);
+
     try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tws_admin_gh_cfg_v1') || 'null');
       if (saved && saved.owner && saved.token) {
-        $('ghOwner').value = saved.owner;
-        $('ghRepo').value = saved.repo || 'tws-study-library';
-        $('ghBranch').value = saved.branch || 'main';
-        $('ghToken').value = saved.token;
+        $('ghOwner').value = saved.owner; $('ghRepo').value = saved.repo || 'tws-study-library';
+        $('ghBranch').value = saved.branch || 'main'; $('ghToken').value = saved.token;
         connect();
       }
     } catch (_) {}
