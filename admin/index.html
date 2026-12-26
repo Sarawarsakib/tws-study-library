@@ -169,6 +169,7 @@
         <button class="nav-tab" data-pane="paneBranding">🎨 ব্যানার ও লিংক</button>
         <button class="nav-tab" data-pane="paneAds">💰 Adsterra Ads</button>
         <button class="nav-tab" data-pane="paneSecurity">🛡️ Ban ও আপিল</button>
+        <button class="nav-tab" data-pane="paneUsers">👥 Users</button>
         <button class="nav-tab" data-pane="paneQuotes">🕌 ইসলামিক উদ্ধৃতি</button>
       </div>
 
@@ -311,7 +312,32 @@
         <div id="banList" class="list"></div>
       </div>
 
-      <!-- TAB 6: Islamic Mode Quotes -->
+      <!-- TAB 6: Users & Activity (Google Sheets Apps Script) -->
+      <div id="paneUsers" class="card pane hidden">
+        <h2>👥 নিবন্ধিত শিক্ষার্থী ও অ্যাক্টিভিটি</h2>
+        <p class="sub">আপনার Google Sheets Apps Script Web App URL ও Admin Secret Key দিন। এই Secret Key শুধু আপনার ব্রাউজারেই থাকবে—APK-তে যাবে না।</p>
+        <div class="grid-2">
+          <div>
+            <label>Users API URL (Apps Script /exec)</label>
+            <input id="uApiUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div>
+            <label>Admin Secret Key</label>
+            <input id="uAdminSecret" type="password" placeholder="Apps Script-এর ADMIN_SECRET" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="btnLoadUsers" type="button">Users লোড করুন</button>
+          <button class="btn-gold" id="btnSaveUsersUrl" type="button">API URL অ্যাপে Publish করুন</button>
+        </div>
+        <div style="margin-top:14px;">
+          <input id="searchUser" placeholder="নাম বা ১১ সংখ্যার ফোন নম্বর দিয়ে খুঁজুন..." />
+        </div>
+        <div id="userList" class="list"></div>
+        <div id="userDetailBox" class="card hidden" style="margin-top:14px; background:#F8FAFC;"></div>
+      </div>
+
+      <!-- TAB 7: Islamic Mode Quotes -->
       <div id="paneQuotes" class="card pane hidden">
         <h2>ইসলামিক মোড উদ্ধৃতি</h2>
         <p class="sub">যারা অ্যাপে Islamic Mode চালু করবে, তাদের কাছে এই উদ্ধৃতি ও অনুপ্রেরণামূলক বাণীগুলো দেখাবে।</p>
@@ -326,6 +352,7 @@
 
   <script>
     const STORAGE_KEY = 'tws_admin_gh_cfg_v2';
+    const USER_API_SECRET_KEY = 'tws_admin_user_secret_v1';
     const DEFAULT_CATS = [
       { id: 'ssc', title: 'SSC', subtitle: 'নোট, সাজেশন ও টেস্ট পেপার', icon: 'description', color: '#0E9F84' },
       { id: 'hsc', title: 'HSC', subtitle: 'বিজ্ঞান, মানবিক ও ব্যবসায়', icon: 'library_books', color: '#5B4BDB' }
@@ -521,6 +548,9 @@
           <button class="btn-light btn-sm" data-unban="${i}">Unban করুন</button>
         </div>`).join('') : '<p class="hint">বর্তমানে কোনো ব্যবহারকারী Ban তালিকাভুক্ত নেই।</p>';
       $('banList').querySelectorAll('[data-unban]').forEach(b => b.onclick = () => safeAction(unban)(+b.dataset.unban));
+
+      // Users API URL
+      $('uApiUrl').value = c.usersApiUrl || '';
 
       // Quotes
       $('quoteList').innerHTML = c.islamicQuotes.map((qt, i) => `
@@ -742,7 +772,114 @@
     $('searchPdf').oninput = renderAll; $('filterPdfCat').onchange = renderAll;
     $('btnSaveCat').onclick = safeAction(saveCat); $('btnCancelCat').onclick = () => { $('editingCatIdx').value = -1; $('catTitle').value = ''; $('catSub').value = ''; $('btnCancelCat').classList.add('hidden'); };
     $('btnSaveBranding').onclick = safeAction(saveBranding); $('btnSaveAds').onclick = safeAction(saveAds);
+    // --- Users & Activity (Google Sheets) ---
+    let loadedUsers = [];
+
+    function fmtSec(sec) {
+      sec = Number(sec || 0);
+      if (sec < 60) return `${sec} সে.`;
+      const m = Math.floor(sec / 60);
+      if (m < 60) return `${m} মি.`;
+      return `${Math.floor(m / 60)} ঘণ্টা ${m % 60} মি.`;
+    }
+
+    async function saveUsersUrlToCatalog() {
+      const url = $('uApiUrl').value.trim();
+      if (url && !url.startsWith('https://')) throw new Error('সঠিক https:// Apps Script URL দিন।');
+      state.catalog.usersApiUrl = url;
+      await saveCatalog('Update usersApiUrl');
+      toast('Users API URL সফলভাবে অ্যাপে Publish হয়েছে!', 'success');
+    }
+
+    async function loadUsers() {
+      const url = $('uApiUrl').value.trim();
+      const secret = $('uAdminSecret').value.trim();
+      if (!url.startsWith('https://')) throw new Error('আগে Apps Script Web App URL দিন।');
+      if (!secret) throw new Error('Admin Secret Key দিন।');
+      localStorage.setItem(USER_API_SECRET_KEY, secret);
+      toast('ইউজারের তালিকা লোড হচ্ছে...', 'info');
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'admin_list', adminSecret: secret })
+      });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'তালিকা লোড করা যায়নি।');
+      loadedUsers = Array.isArray(j.users) ? j.users : [];
+      renderUsers();
+      toast(`মোট ${loadedUsers.length} জন শিক্ষার্থী পাওয়া গেছে!`, 'success');
+    }
+
+    function renderUsers() {
+      const q = ($('searchUser').value || '').trim().toLowerCase();
+      const list = loadedUsers.filter(u =>
+        !q || `${u.name} ${u.phone} ${u.studentClass}`.toLowerCase().includes(q)
+      );
+      $('userList').innerHTML = list.length ? list.map((u, idx) => `
+        <div class="item" style="cursor:pointer;" data-user-phone="${esc(u.phone)}">
+          <div style="flex:1; min-width:200px;">
+            <h3>${esc(u.name)} ${u.banned ? '<span class="pill" style="background:#FEE4E2;color:#D92D20;">BANNED</span>' : '<span class="pill" style="background:#E6F9F1;color:#0E8A5E;">ACTIVE</span>'}</h3>
+            <p><strong>${esc(u.phone)}</strong> • ${esc(u.studentClass)} • সময়: ${fmtSec(u.appSeconds)} • পড়া: ${fmtSec(u.readSeconds)} • ক্লিক: ${u.clicks || 0}</p>
+          </div>
+          <button type="button" class="btn-light btn-sm" data-open-user="${esc(u.phone)}">বিস্তারিত দেখুন</button>
+        </div>`).join('') : '<p class="hint">কোনো শিক্ষার্থী পাওয়া যায়নি।</p>';
+
+      $('userList').querySelectorAll('[data-user-phone]').forEach(el => {
+        el.onclick = () => showUserDetail(el.dataset.userPhone);
+      });
+    }
+
+    function showUserDetail(phone) {
+      const u = loadedUsers.find(x => x.phone === phone);
+      if (!u) return;
+      const box = $('userDetailBox');
+      box.classList.remove('hidden');
+      const viewed = (u.viewedPdfs || []).length ? u.viewedPdfs.map(t => `<li>${esc(t)}</li>`).join('') : '<li>এখনো কোনো PDF দেখেনি</li>';
+      const dls = (u.downloadedPdfs || []).length ? u.downloadedPdfs.map(t => `<li>${esc(t)}</li>`).join('') : '<li>এখনো কোনো PDF ডাউনলোড করেনি</li>';
+      box.innerHTML = `
+        <h3 style="margin:0 0 6px;">${esc(u.name)} (${esc(u.phone)})</h3>
+        <p class="sub" style="margin-bottom:10px;">
+          Class: <strong>${esc(u.studentClass)}</strong> • Device ID: <code>${esc(u.deviceId || '—')}</code><br/>
+          অ্যাপে মোট সময়: <strong>${fmtSec(u.appSeconds)}</strong> • পড়ার সময়: <strong>${fmtSec(u.readSeconds)}</strong> • মোট ক্লিক: <strong>${u.clicks || 0}</strong> • Warnings: <strong>${u.warnings || 0}</strong><br/>
+          সর্বশেষ সক্রিয়: ${esc(u.lastActive || '—')}
+        </p>
+        <div class="grid-2">
+          <div><strong>যেসব PDF দেখেছে (${(u.viewedPdfs || []).length}):</strong><ul style="margin:6px 0 0 18px;font-size:12.5px;">${viewed}</ul></div>
+          <div><strong>যেসব PDF ডাউনলোড করেছে (${(u.downloadedPdfs || []).length}):</strong><ul style="margin:6px 0 0 18px;font-size:12.5px;">${dls}</ul></div>
+        </div>
+        <div class="btn-row" style="margin-top:14px;">
+          ${u.banned
+            ? `<button type="button" class="btn-primary btn-sm" id="btnToggleUserBan">Unban করুন</button>`
+            : `<button type="button" class="btn-danger btn-sm" id="btnToggleUserBan">Ban করুন</button>`}
+          <button type="button" class="btn-light btn-sm" onclick="document.getElementById('userDetailBox').classList.add('hidden')">বন্ধ করুন</button>
+        </div>
+      `;
+      $('btnToggleUserBan').onclick = safeAction(async () => {
+        const nextBan = !u.banned;
+        const reason = nextBan ? (prompt('Ban-এর কারণ লিখুন:', 'নিয়ম ভঙ্গের কারণে সাময়িক নিষেধাজ্ঞা') || '') : '';
+        if (nextBan && !reason) return;
+        const url = $('uApiUrl').value.trim();
+        const secret = $('uAdminSecret').value.trim();
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'admin_set_ban', adminSecret: secret, phone: u.phone, banned: nextBan, banReason: reason })
+        });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || 'Ban আপডেট হয়নি।');
+        const idx = loadedUsers.findIndex(x => x.phone === u.phone);
+        if (idx >= 0) loadedUsers[idx] = j.user;
+        renderUsers();
+        showUserDetail(u.phone);
+        toast(nextBan ? `${u.name}-কে Ban করা হয়েছে।` : `${u.name}-কে Unban করা হয়েছে!`, 'success');
+      });
+    }
+
     $('btnSaveSecCfg').onclick = safeAction(saveSecCfg); $('btnAddBan').onclick = safeAction(addBan); $('btnAddQuote').onclick = safeAction(addQuote);
+    $('btnLoadUsers').onclick = safeAction(loadUsers);
+    $('btnSaveUsersUrl').onclick = safeAction(saveUsersUrlToCatalog);
+    $('searchUser').oninput = renderUsers;
+    try { $('uAdminSecret').value = localStorage.getItem(USER_API_SECRET_KEY) || ''; } catch (_) {}
 
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem('tws_admin_gh_cfg_v1') || 'null');
