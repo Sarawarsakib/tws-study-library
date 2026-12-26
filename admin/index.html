@@ -204,7 +204,8 @@
             <div class="hint">সর্বোচ্চ ২০ MB। এর বড় হলে GitHub Releases লিংক ব্যবহার করুন।</div>
           </div>
           <div id="urlPane" class="hidden">
-            <input id="pdfUrl" type="url" placeholder="https://example.com/file.pdf" />
+            <input id="pdfUrl" type="url" placeholder="Google Drive শেয়ার লিংক, Dropbox বা Direct HTTPS PDF লিংক দিন" />
+            <div class="hint">Google Drive লিংক ("Anyone with the link" চালু রেখে), Dropbox বা GitHub লিংক পেস্ট করলে নিজে থেকেই Direct Download লিংকে রূপান্তর হবে।</div>
           </div>
         </div>
         <div class="btn-row">
@@ -559,12 +560,40 @@
       $('uploadPane').classList.toggle('hidden', m !== 'upload');
       $('urlPane').classList.toggle('hidden', m !== 'url');
     }
+    function normalizeDirectPdfUrl(raw) {
+      const trimmed = String(raw || '').trim();
+      let u;
+      try { u = new URL(trimmed); } catch (_) { return trimmed; }
+      const host = u.hostname.toLowerCase();
+      if (host === 'drive.google.com' || host === 'drive.usercontent.google.com') {
+        const m = u.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+        const id = (m && m[1]) || u.searchParams.get('id');
+        if (id) return `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+      }
+      if (host === 'docs.google.com') {
+        const dm = u.pathname.match(/\/document\/d\/([a-zA-Z0-9_-]+)/);
+        if (dm) return `https://docs.google.com/document/d/${dm[1]}/export?format=pdf`;
+        const sm = u.pathname.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+        if (sm) return `https://docs.google.com/presentation/d/${sm[1]}/export/pdf`;
+        const sh = u.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+        if (sh) return `https://docs.google.com/spreadsheets/d/${sh[1]}/export?format=pdf`;
+      }
+      if (host === 'www.dropbox.com' || host === 'dropbox.com') {
+        u.searchParams.set('dl', '1');
+        return u.toString();
+      }
+      if (host === 'github.com' && u.pathname.includes('/blob/')) {
+        return 'https://raw.githubusercontent.com' + u.pathname.replace('/blob/', '/');
+      }
+      return trimmed;
+    }
+
     async function publishPdf() {
       const title = $('pdfTitle').value.trim();
       if (!title) return toast('PDF-এর নাম লিখুন।', 'error');
       const btn = $('btnPublishPdf'); btn.disabled = true;
       try {
-        let url = $('pdfUrl').value.trim(), sizeBytes = 0;
+        let url = normalizeDirectPdfUrl($('pdfUrl').value.trim()), sizeBytes = 0;
         if (state.mode === 'upload') {
           const f = $('pdfFile').files[0];
           if (!f) throw new Error('একটি PDF ফাইল নির্বাচন করুন।');
@@ -576,7 +605,7 @@
           await gh(api(`pdfs/${name}`), { method: 'PUT', body: JSON.stringify({ message: `Upload ${name}`, content: bufToB64(buf), branch: state.branch }) });
           url = `https://raw.githubusercontent.com/${state.owner}/${state.repo}/${state.branch}/pdfs/${name}`;
           sizeBytes = f.size;
-        } else if (!url.startsWith('https://')) throw new Error('সঠিক https:// লিংক দিন।');
+        } else if (!url.startsWith('https://') && !url.startsWith('http://')) throw new Error('সঠিক http/https লিংক দিন।');
 
         const eid = $('editingPdfId').value;
         const payload = {
